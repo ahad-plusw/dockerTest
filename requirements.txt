@@ -1,0 +1,4 @@
+flask==3.0.3
+gunicorn==22.0.0
+# Built from source (needs gcc + libpq-dev) - this is what makes multi-stage shine
+psycopg2==2.9.9
