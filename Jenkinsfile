@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    triggers {
+        githubPush()   // start a build when GitHub's webhook reports a push
+    }
+
     environment {
         REPO_URL   = 'https://github.com/ahad-plusw/dockerTest.git'
         IMAGE      = 'flask-app'
