@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flask App</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e3a5f 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4rem 1.25rem 2rem;
+    }
+    header { text-align: center; margin-bottom: 2.5rem; }
+    .logo {
+      width: 64px; height: 64px; margin: 0 auto 1rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      display: grid; place-items: center;
+      font-size: 2rem; font-weight: 700; color: #fff;
+    }
+    h1 { font-size: 2.25rem; font-weight: 700; }
+    .subtitle { color: var(--muted); margin-top: .5rem; }
+    main { width: 100%; max-width: 720px; display: grid; gap: 1.25rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+    .card h2 {
+      font-size: .8rem; text-transform: uppercase; letter-spacing: .08em;
+      color: var(--muted); margin-bottom: 1rem;
+    }
+    .status { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .status-label { display: flex; align-items: center; gap: .75rem; font-size: 1.25rem; font-weight: 600; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: pulse 2s infinite; }
+    .dot.bad { background: var(--bad); }
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 10px rgba(34,197,94,0); }
+      100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+    }
+    .checked { color: var(--muted); font-size: .85rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .item .label { color: var(--muted); font-size: .8rem; }
+    .item .value { font-family: ui-monospace, Consolas, monospace; margin-top: .25rem; word-break: break-all; }
+    .links { display: flex; gap: .75rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: .6rem 1.1rem; border-radius: 8px;
+      text-decoration: none; font-weight: 600; font-size: .9rem;
+      border: 1px solid var(--border); color: var(--text);
+      transition: background .15s, border-color .15s;
+    }
+    .btn:hover { border-color: var(--accent); background: rgba(56,189,248,.08); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #0f172a; }
+    .btn.primary:hover { background: #7dd3fc; }
+    footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">F</div>
+    <h1>Flask App</h1>
+    <p class="subtitle">Deployed automatically with Jenkins</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Status</h2>
+      <div class="status">
+        <div class="status-label"><span id="dot" class="dot"></span><span id="status-text">Checking…</span></div>
+        <span id="checked" class="checked"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Server info</h2>
+      <div class="grid">
+        {% for label, value in info.items() %}
+        <div class="item">
+          <div class="label">{{ label }}</div>
+          <div class="value">{{ value }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Endpoints</h2>
+      <div class="links">
+        <a class="btn primary" href="/health" target="_blank">GET /health</a>
+        <a class="btn" href="/">GET /</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>Python · Flask · Gunicorn · Jenkins · AWS EC2</footer>
+
+  <script>
+    async function checkHealth() {
+      const dot = document.getElementById("dot");
+      const text = document.getElementById("status-text");
+      try {
+        const res = await fetch("/health", { cache: "no-store" });
+        const data = await res.json();
+        const ok = res.ok && data.status === "ok";
+        dot.className = "dot " + (ok ? "ok" : "bad");
+        text.textContent = ok ? "Healthy" : "Unhealthy";
+      } catch {
+        dot.className = "dot bad";
+        text.textContent = "Unreachable";
+      }
+      document.getElementById("checked").textContent =
+        "Last checked " + new Date().toLocaleTimeString();
+    }
+    checkHealth();
+    setInterval(checkHealth, 10000);
+  </script>
+</body>
+</html>
