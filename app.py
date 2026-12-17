@@ -1,3 +1,4 @@
+import os
 import platform
 import socket
 import time
@@ -10,29 +11,26 @@ app = Flask(__name__)
 START_TIME = time.time()
 
 
-def uptime():
-    seconds = int(time.time() - START_TIME)
-    hours, rem = divmod(seconds, 3600)
-    minutes, secs = divmod(rem, 60)
-    return f"{hours}h {minutes}m {secs}s"
+def uptime_seconds():
+    return int(time.time() - START_TIME)
 
 
 @app.route("/")
 def home():
-    info = {
+    details = {
         "Hostname": socket.gethostname(),
+        "Runtime": "Docker container" if os.path.exists("/.dockerenv") else "Host process",
         "Python": platform.python_version(),
         "Flask": version("flask"),
         "OS": f"{platform.system()} {platform.release()}",
-        "Uptime": uptime(),
-        "Server time": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "Started": datetime.fromtimestamp(START_TIME, timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
-    return render_template("index.html", info=info)
+    return render_template("index.html", details=details, uptime=uptime_seconds())
 
 
 @app.route("/health")
 def health():
-    return jsonify(status="ok", uptime=uptime())
+    return jsonify(status="ok", uptime_seconds=uptime_seconds())
 
 
 if __name__ == "__main__":
